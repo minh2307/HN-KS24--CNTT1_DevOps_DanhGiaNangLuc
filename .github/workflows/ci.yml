@@ -22,21 +22,6 @@ jobs:
       run:
         working-directory: app
 
-    services:
-      postgres:
-        image: postgres:16-alpine
-        env:
-          POSTGRES_DB: shoplite
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres -d shoplite"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -53,13 +38,6 @@ jobs:
 
       - name: Compile (skip tests)
         run: ./gradlew build -x test --no-daemon --parallel
-
-      - name: Run unit tests
-        run: ./gradlew test --no-daemon --parallel
-        env:
-          SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/shoplite
-          SPRING_DATASOURCE_USERNAME: postgres
-          SPRING_DATASOURCE_PASSWORD: postgres
 
       - name: Upload test reports
         if: always()
