@@ -26,6 +26,9 @@ RUN apk add --no-cache ca-certificates && \
 COPY --from=builder /tmp/jre /opt/jre
 COPY --from=builder --chown=shop:shop /workspace/build/libs/shoplite.jar /app/shoplite.jar
 
+ARG APP_VERSION=dev
+ENV APP_VERSION=${APP_VERSION}
+
 USER shop
 EXPOSE 8080
 

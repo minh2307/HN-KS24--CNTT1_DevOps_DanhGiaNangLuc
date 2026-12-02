@@ -1,21 +1,16 @@
-name: ci.yml
+name: CI
+
 on:
   push:
     branches:
       - main
-      - dev
   pull_request:
     branches:
       - main
-  workflow_dispatch:
-
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: false
 
 jobs:
-  build-backend:
-    name: Backend Build & Test
+  build:
+    name: Build & Test
     runs-on: ubuntu-latest
 
     defaults:
@@ -26,7 +21,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Java 17 (Temurin)
+      - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -36,20 +31,14 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x gradlew
 
-      - name: Compile (skip tests)
-        run: ./gradlew build -x test --no-daemon --parallel
+      - name: Run tests
+        run: ./gradlew test --no-daemon
 
-      - name: Upload test reports
-        if: always()
+      - name: Build jar
+        run: ./gradlew bootJar --no-daemon
+
+      - name: Upload jar artifact
         uses: actions/upload-artifact@v4
         with:
-          name: backend-test-reports
-          path: app/build/reports/tests/
-          retention-days: 7
-
-      - name: Upload backend jars
-        uses: actions/upload-artifact@v4
-        with:
-          name: backend-jars
-          path: app/build/libs/*.jar
-          retention-days: 1
+          name: shoplite-jar
+          path: app/build/libs/shoplite.jar
